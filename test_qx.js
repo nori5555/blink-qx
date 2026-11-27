@@ -9,8 +9,13 @@ function run(options={}) {
  vm.runInNewContext(src,{$request:{url:'https://x.com/example_user/status/1234567890123456789',method:options.method||'GET'},$response:{body:options.body===undefined?body:options.body,headers,statusCode:options.status||200},$done:o=>{result=o;calls++;},console:{log(){}}},{timeout:3000});
  assert.strictEqual(calls,1);assert.strictEqual(JSON.stringify(headers),before);return result;
 }
-const parserSource=src.match(/\/\*==BLINK_ROUTE_START==\*\/([\s\S]*?)\/\*==BLINK_ROUTE_END==\*\//)[1];
-const guardSource=src.match(/\/\*==BLINK_GUARD_START==\*\/([\s\S]*?)\/\*==BLINK_GUARD_END==\*\//)[1];
+const parserSource=src.match(/\/\*==BLINK_ROUTE_START==\*\/([\s\S]*?)\/\*==BLINK_ROUTE_END==\*\//)[1];const guardSource=src.match(/\/\*==BLINK_GUARD_START==\*\/([\s\S]*?)\/\*==BLINK_GUARD_END==\*\//)[1];
+// Stash exposes $response.status instead of Quantumult X's statusCode.
+function runStash(options={}) {
+ const headers={'content-type':'text/html',...options.headers};let result,calls=0;
+ vm.runInNewContext(src,{$request:{url:'https://x.com/example_user/status/1234567890123456789',method:options.method||'GET'},$response:{body:options.body===undefined?body:options.body,headers,status:options.status||200},$done:o=>{result=o;calls++;},console:{log(){}}},{timeout:3000});
+ assert.strictEqual(calls,1);return result;
+}
 const parser=vm.runInNewContext('(function(){'+parserSource+';return parseBlinkTarget;})()', {URL,TextEncoder});
 const valid=[
  ['https://x.com/example_user/status/1234567890123456789','blink://open/post/1234567890123456789'],
@@ -116,7 +121,16 @@ test('Auto click is isolated from page bubble handlers',()=>{const p=page();asse
 test('Manual click keeps default navigation but stops page propagation',()=>{const event=page().manualClick();assert.strictEqual(event.defaultPrevented,false);assert.strictEqual(event.propagationStopped,true);});
 test('Close button is isolated from the page',()=>{const p=page();p.close();assert.strictEqual(p.pageBubbleCount,0);assert.strictEqual(p.host.hidden,true);});
 test('Repeated installation never starts a second launch',()=>{const p=page();vm.runInNewContext('('+fn+')(CFG,parse)',{window:p.window,CFG:{autoOpen:true},parse:parser});assert.strictEqual(p.attempts.length,1);});
-test('Public script pinned to v2.1.2',()=>assert.ok(rule.endsWith('/v2.1.2/blink-x.js')));
+test('Public script pinned to v2.1.3',()=>assert.ok(rule.endsWith('/v2.1.3/blink-x.js')));
+test('Stash script provider pinned to same script version',()=>{const y=fs.readFileSync(path.join(__dirname,'blink.stoverride'),'utf8');assert.ok(y.includes('url: https://raw.githubusercontent.com/nori5555/blink-qx/v2.1.3/blink-x.js'));});
+test('Stash override declares resource name and response script',()=>{const y=fs.readFileSync(path.join(__dirname,'blink.stoverride'),'utf8');assert.ok(/^name: blink增强$/m.test(y));assert.ok(/^  script:$/m.test(y));assert.ok(/^      type: response$/m.test(y));assert.ok(/^      require-body: true$/m.test(y));assert.ok(/^      max-size: \d+$/m.test(y));});
+test('Stash override script name resolves to a provider',()=>{const y=fs.readFileSync(path.join(__dirname,'blink.stoverride'),'utf8');const used=/^\s+- name: (\S+)$/m.exec(y)[1];const providers=y.split('script-providers:')[1]||'';assert.ok(new RegExp('^  '+used+':$','m').test(providers),'missing provider '+used);});
+test('Stash override enabled MitM for all six hosts',()=>{const y=fs.readFileSync(path.join(__dirname,'blink.stoverride'),'utf8');for(const h of ['x.com','www.x.com','mobile.x.com','twitter.com','www.twitter.com','mobile.twitter.com'])assert.ok(y.includes("    - '"+h+"'"),h);});
+test('Stash one-click link targets the override file',()=>{const lines=fs.readFileSync(path.join(__dirname,'install-stash.txt'),'utf8').trim().split('\n');assert.ok(lines[0].startsWith('stash://install-override?url='));assert.strictEqual(decodeURIComponent(lines[0].split('url=')[1]),'https://raw.githubusercontent.com/nori5555/blink-qx/main/blink.stoverride');assert.ok(lines[1].startsWith('https://link.stash.ws/install-override/raw.githubusercontent.com/nori5555/blink-qx/main/blink.stoverride'));});
+test('Stash status field still injects HTML',()=>assert.ok(runStash().body.includes('data-blink-qx="1"')));
+test('Stash 3xx status is skipped',()=>assert.ok(!runStash({status:302}).body));
+test('Stash non-HTML response is skipped',()=>assert.ok(!runStash({headers:{'content-type':'application/json'},body:'{}'}).body));
+test('Quantumult X statusCode path still works',()=>assert.ok(run().body.includes('data-blink-qx="1"')));
 test('No main config sections in remote resource',()=>assert.ok(!/^\[(?:rewrite_local|mitm)\]/m.test(remote)));
 test('Public rewrite includes HTTPS X routes',()=>assert.ok(pattern.test('https://x.com/example_user/status/1234567890123456789')));
 test('API endpoints do not match',()=>assert.ok(!pattern.test('https://x.com/i/api/graphql/anything')));

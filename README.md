@@ -1,6 +1,6 @@
-# blink增强 · Quantumult X v2.1.2
+# blink增强 · Quantumult X / Stash v2.1.3
 
-进入支持的 X/Twitter 帖子、个人主页或文章时，自动尝试打开 Blink 一次。底部真实链接仍可手动打开。
+进入支持的 X/Twitter 帖子、个人主页或文章时，自动尝试打开 Blink 一次。底部真实链接仍可手动打开。同一份脚本同时支持 Quantumult X 和 Stash。
 
 ## 修复两条打开请求
 
@@ -12,6 +12,8 @@ v2.1.2 在 X 的启动脚本前，用 `history.replaceState` 为支持页面补�
 
 ## 安装
 
+### Quantumult X
+
 QX → 设置 → **重写 → 引用 → 添加**，粘贴：
 
 ```text
@@ -22,12 +24,30 @@ https://raw.githubusercontent.com/nori5555/blink-qx/main/blink-x.snippet.conf
 
 一键添加会预填资源名「blink增强」。已安装的旧资源若保留原名称，在资源编辑页把名称改成「blink增强」即可，不用重复启用。
 
+### Stash
+
+Stash 使用 YAML 覆盖文件，一键导入：
+
+[stash://install-override?url=…](stash://install-override?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnori5555%2Fblink-qx%2Fmain%2Fblink.stoverride)
+
+或在 Stash 中打开：
+
+```text
+https://link.stash.ws/install-override/raw.githubusercontent.com/nori5555/blink-qx/main/blink.stoverride
+```
+
+覆盖文件会做三件事：`http.mitm` 放行六个 X 主机、`http.script` 注册一个 `type: response` 响应脚本（`require-body: true`、`max-size: 4194304`、`timeout: 10`）、`script-providers` 指向固定版本 `v2.1.3/blink-x.js` 并每 86400 秒检查更新。装好后在 Stash 里启用该覆盖并开启 MitM 与证书信任。
+
+> Stash 与 QX 用的是同一份 `blink-x.js`，只做了运行环境兼容：QX 读 `$response.statusCode`，Stash 读 `$response.status`，脚本两者都认。
+
+### 安装后的共同步骤
+
 1. 停用旧版 Blink 重写资源，避免相同规则重叠；只启用这一份。
-2. 开启重写和 MitM；QX 的 CA 证书须安装并信任。
-3. 更新资源后，关闭旧 X 标签页，在 Safari 新开一个帖子或个人主页。页面会自动请求打开 Blink 一次。
+2. 开启重写和 MitM；客户端 CA 证书须安装并信任。
+3. 更新资源后，关闭旧 X 标签页，在 Safari 或 X 应用内重新打开一个帖子或个人主页。页面会自动请求打开 Blink 一次。
 4. 如果没有弹系统确认框，点击底部按钮；Safari 可能拦截缺少用户手势的自动 scheme 导航。首页、搜索、登录等非内容页面不自动打开。
 
-资源自带 hostname 和脚本 HTTPS 地址；v2.1.2 固定脚本地址可避开旧版缓存。添加资源保留现有配置，不要用 snippet 覆盖主配置。
+资源自带 hostname 和脚本 HTTPS 地址；固定版本脚本地址可避开旧版缓存。添加资源保留现有配置，不要用覆盖文件替换主配置。
 
 ## 支持的路由
 
@@ -56,7 +76,7 @@ https://raw.githubusercontent.com/nori5555/blink-qx/main/blink-x.snippet.conf
 
 ## 本地脚本备用方式
 
-如果设备加载远程脚本失败，把 [blink-x.js](https://raw.githubusercontent.com/nori5555/blink-qx/v2.1.2/blink-x.js) 存到“我的 iPhone/Quantumult X/Scripts”或“iCloud Drive/Quantumult X/Scripts”，停用远程资源，再按 `main-config-example.conf` 合并规则与 hostname。不要整份覆盖自己的配置。
+如果设备加载远程脚本失败，把 [blink-x.js](https://raw.githubusercontent.com/nori5555/blink-qx/v2.1.3/blink-x.js) 存到“我的 iPhone/Quantumult X/Scripts”或“iCloud Drive/Quantumult X/Scripts”，停用远程资源，再按 `main-config-example.conf` 合并规则与 hostname。不要整份覆盖自己的配置。Stash 侧可用 `script-providers` 的 `path` 字段指向本地缓存文件，或用 `payload` 临时内联调试。
 
 需要恢复纯手动模式，可将本地脚本顶部 `AUTO_OPEN` 改成 `false`，或使用固定的 [v2.0.0 手动版订阅](https://raw.githubusercontent.com/nori5555/blink-qx/v2.0.0/blink-x.snippet.conf)；两种资源只启用一个。
 

@@ -1,0 +1,27 @@
+name: blink增强
+desc: 在 Stash 下让 X/Twitter 的帖子、个人主页和文章自动在 Blink 中打开，并阻止 X 自带的外部浏览器跳转。
+author: nori5555
+homepage: https://github.com/nori5555/blink-qx
+category: 重写
+version: v2.1.3
+
+http:
+  mitm:
+    - 'x.com'
+    - 'www.x.com'
+    - 'mobile.x.com'
+    - 'twitter.com'
+    - 'www.twitter.com'
+    - 'mobile.twitter.com'
+  script:
+    - name: blink-qx
+      match: '^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?!i\/api(?:\/|$)|api(?:\/|$)).*'
+      type: response
+      require-body: true
+      max-size: 4194304
+      timeout: 10
+
+script-providers:
+  blink-qx:
+    url: https://raw.githubusercontent.com/nori5555/blink-qx/v2.1.3/blink-x.js
+    interval: 86400

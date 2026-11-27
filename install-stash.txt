@@ -1,0 +1,2 @@
+stash://install-override?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnori5555%2Fblink-qx%2Fmain%2Fblink.stoverride
+https://link.stash.ws/install-override/raw.githubusercontent.com/nori5555/blink-qx/main/blink.stoverride

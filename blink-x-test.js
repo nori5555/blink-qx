@@ -1,5 +1,5 @@
 /*
- * Blink for X · Quantumult X · v2.1.2
+ * Blink for X · Quantumult X / Stash · v2.1.3
  * Opens Blink once per destination and guards X's separate Safari redirect.
  * https://github.com/nori5555/blink-qx
  * No network requests, cookies or account tokens. The browser controls app prompts.
@@ -130,7 +130,12 @@ function blinkQXResponse() {
   var body=$response.body||'', headers=$response.headers||{};
   var req=typeof $request==='object'?$request:{};
   function getHeader(name){for(var k in headers)if(k.toLowerCase()===name)return String(headers[k]);return '';}
-  if ((req.method&&req.method.toUpperCase()!=='GET')||($response.statusCode&&($response.statusCode<200||$response.statusCode>=300))||!/^text\/html\b/i.test(getHeader('content-type'))||!/<html(?:\s|>)/i.test(body)||/data-blink-qx="1"/.test(body)) { $done({});return; }
+  // Quantumult X exposes statusCode; Stash/Surge use status. Accept both.
+  var status = Number((typeof $response.statusCode === 'number' && $response.statusCode) || $response.status || 0);
+  if ((req.method && String(req.method).toUpperCase() !== 'GET') ||
+      (status && (status < 200 || status >= 300)) ||
+      !/^text\/html\b/i.test(getHeader('content-type')) || !/<html(?:\s|>)/i.test(body) ||
+      /data-blink-qx="1"/.test(body)) { $done({}); return; }
   function attr(tag, name) {
     var match = tag.match(new RegExp('\\b' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i'));
     return match ? (match[1] || match[2] || match[3] || '') : '';

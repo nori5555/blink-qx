@@ -45,6 +45,12 @@ dns:
     'rule-set:china-domain':
       - 223.5.5.5
       - 119.29.29.29
+    # 私有网段反向查询交给系统处理，别转发到公网 DNS
+    # 否则 Bonjour 的 lb._dns-sd._udp 反查会触发 forged question section 警告
+    '+.in-addr.arpa':
+      - system
+    '+.local':
+      - system
     # 已知被投毒的站点，强制走加密 DNS
     '+.okx.com':
       - https://doh.pub/dns-query

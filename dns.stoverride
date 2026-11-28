@@ -17,9 +17,10 @@ dns:
     - 119.29.29.29
 
   # 抗污染备用：nameserver 与 fallback 并发查询，由 fallback-filter 决定采纳谁
+  # 注意：Stash 的 DNS 查询默认不走代理，因此优先选国内可直连的加密 DNS
   fallback:
-    - https://1.1.1.1/dns-query
-    - https://dns.google/dns-query
+    - https://doh.pub/dns-query
+    - https://security.cloudflare-dns.com/dns-query
   fallback-filter:
     geoip: true
     geoip-code: CN
@@ -46,9 +47,9 @@ dns:
       - 119.29.29.29
     # 已知被投毒的站点，强制走加密 DNS
     '+.okx.com':
-      - https://1.1.1.1/dns-query
+      - https://doh.pub/dns-query
     '+.filemail.cloud':
-      - https://1.1.1.1/dns-query
+      - https://doh.pub/dns-query
 
   # 这些域名不做 Fake-IP，直接给真实地址
   fake-ip-filter:

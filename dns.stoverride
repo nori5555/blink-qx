@@ -1,0 +1,58 @@
+name: DNS优化
+desc: 国内域名走阿里/腾讯直连，国外域名用 Cloudflare / Google 抗污染解析；节点域名走独立解析路径，避免递归。
+author: nori5555
+homepage: https://github.com/nori5555/blink-qx
+category: 配置
+version: v1.0.0
+
+dns:
+  # 国内解析：快，且对国内站点结果最准确
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 引导解析：启动时用来解析上面那些 DoH 的主机名
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # 抗污染备用：nameserver 与 fallback 并发查询，由 fallback-filter 决定采纳谁
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      # 命中这些段一律改用 fallback 的答案
+      - 240.0.0.0/4
+      - 0.0.0.0/8
+      - 127.0.0.0/8
+      # 投毒常见返回值：link-local 与私有网段
+      - 169.254.0.0/16
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+
+  # 节点域名独立解析，不走代理规则，避免递归查询
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  nameserver-policy:
+    # 国内域名固定用国内 DNS，保证 CDN 就近（引用现有规则集）
+    'rule-set:china-domain':
+      - 223.5.5.5
+      - 119.29.29.29
+    # 已知被投毒的站点，强制走加密 DNS
+    '+.okx.com':
+      - https://1.1.1.1/dns-query
+    '+.filemail.cloud':
+      - https://1.1.1.1/dns-query
+
+  # 这些域名不做 Fake-IP，直接给真实地址
+  fake-ip-filter:
+    - 'rule-set:lan-domain'
+    - '+.okx.com'
+    - '+.filemail.cloud'
+    - '+.stun.*.*'

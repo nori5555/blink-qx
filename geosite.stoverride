@@ -1,0 +1,220 @@
+name: geosite精简
+desc: 用内置 geosite 数据库替换 15 个 GitHub 规则集（41409 条），保留 IP 类与无对应分类的集合；路由结果与原配置逐条校验一致。
+author: nori5555
+homepage: https://github.com/nori5555/blink-qx
+category: 配置
+version: v1.0.0
+
+# 只保留 IP-CIDR 类与 geosite 无对应分类的规则集
+rule-providers:
+  #!replace
+  ai-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/ai-classical.list
+    interval: 86400
+  apple-cn-domain:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/apple-cn-domain.list
+    interval: 86400
+  brokerage-domain:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/brokerage-domain.list
+    interval: 86400
+  brokerage-ip-ipcidr:
+    behavior: ipcidr
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/brokerage-ip-ipcidr.list
+    interval: 86400
+  china-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/china-classical.list
+    interval: 86400
+  cn-ip-ipcidr:
+    behavior: ipcidr
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/cn-ip-ipcidr.list
+    interval: 86400
+  crypto-domain:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/crypto-domain.list
+    interval: 86400
+  developer-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/developer-classical.list
+    interval: 86400
+  emby-domain:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/emby-domain.list
+    interval: 86400
+  gaming-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/gaming-classical.list
+    interval: 86400
+  google-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/google-classical.list
+    interval: 86400
+  lan-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/lan-classical.list
+    interval: 86400
+  lan-ipcidr:
+    behavior: ipcidr
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/lan-ipcidr.list
+    interval: 86400
+  proxy-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/proxy-classical.list
+    interval: 86400
+  streaming-classical:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/streaming-classical.list
+    interval: 86400
+  telegram-ip-ipcidr:
+    behavior: ipcidr
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/rules/telegram-ip-ipcidr.list
+    interval: 86400
+
+rules:
+  #!replace
+  - RULE-SET,stashlink:devices,__STASHLINK_DEVICES
+  - DOMAIN,shark-mt.meituan.com,REJECT
+  - DOMAIN,shark-default.meituan.com,REJECT
+  - DOMAIN,shark-dp.meituan.com,REJECT
+  - DOMAIN,shark-ps.meituan.com,REJECT
+  - DOMAIN,shark-wm.sankuai.com,REJECT
+  - DOMAIN,shark.dianping.com,REJECT
+  - DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
+  - DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+  - DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+  - DOMAIN,httpdns.meituan.com,REJECT
+  - DOMAIN,httpdnsvip.meituan.com,REJECT
+  - DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+  - DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+  - DOMAIN,sdk.1rtb.net,REJECT
+  - DOMAIN,ta-a.pinduoduo.com,REJECT
+  - DOMAIN,ta.pinduoduo.com,REJECT
+  - DOMAIN,th-a.pinduoduo.com,REJECT
+  - DOMAIN,th-b.pinduoduo.com,REJECT
+  - DOMAIN,th.pinduoduo.com,REJECT
+  - DOMAIN,titan.pinduoduo.com,REJECT
+  - DOMAIN,as.xiaojukeji.com,REJECT
+  - DOMAIN,gwp.xiaojukeji.com,REJECT
+  - DOMAIN,gwpgz.diditaxi.com.cn,REJECT
+  - DOMAIN,adtrack.xiaojukeji.com,REJECT
+  - AND,((IP-ASN,45090,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT
+  - AND,((IP-ASN,55990,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT
+  - AND,((IP-ASN,63646,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT
+  - DOMAIN-SUFFIX,iyes.youku.com,REJECT
+  - AND,((URL-REGEX,^http://.+[/]amdc/mobileDispatch),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT
+  - DOMAIN,ad.12306.cn,DIRECT
+  - AND,((URL-REGEX,^http://.+[/]amdc/mobileDispatch),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT
+  - DOMAIN,adashx.m.taobao.com,REJECT
+  - DOMAIN,ossgw.alicdn.com,REJECT
+  - DOMAIN,ems.youku.com,REJECT
+  - DOMAIN,hudong.alicdn.com,REJECT
+  - DOMAIN,h-adashx.ut.taobao.com,REJECT
+  - DOMAIN,ut.taobao.com,REJECT
+  - AND,((DOMAIN,t.me),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN,telegram.me),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN,telegram.dog),(PROTOCOL,QUIC)),REJECT
+  - DOMAIN-SUFFIX,nagram.app,Telegram
+  - DOMAIN-SUFFIX,swiftgram.app,Telegram
+  - DOMAIN-SUFFIX,iturrit.com,Telegram
+  - DOMAIN-SUFFIX,imem.app,Telegram
+  - DOMAIN-SUFFIX,nicegram.app,Telegram
+  - DOMAIN-SUFFIX,nicegram.cloud,Telegram
+  - DOMAIN-SUFFIX,intentchat.app,Telegram
+  - AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,QUIC)),REJECT
+  - URL-REGEX,^http:\/\/\w{32}\.jddebug\.com\/diagnose\?,REJECT
+  - AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"AMapiPhone*")),REJECT
+  - DOMAIN,weather-analytics-events.apple.com,REJECT-DROP
+  - DOMAIN-SUFFIX,tthr.apple.com,REJECT-DROP
+  - DOMAIN,tether.edge.apple,REJECT-DROP
+  - AND,((OR,((IP-ASN,714,no-resolve),(IP-ASN,6185,no-resolve))),(PROTOCOL,QUIC)),REJECT-DROP
+  - AND,((DST-PORT,443),(IP-CIDR,223.6.6.6/32,no-resolve)),DIRECT
+  - AND,((DST-PORT,443),(IP-CIDR,1.12.12.12/32,no-resolve)),DIRECT
+  - AND,((DST-PORT,443),(IP-CIDR,1.1.1.1/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,1.1.1.2/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,1.1.1.3/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,8.8.8.8/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,94.140.14.14/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,94.140.14.15/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,94.140.14.140/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,185.222.222.222/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,45.11.45.11/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,223.5.5.5/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR,120.53.53.53/32,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1111/128,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1112/128,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1113/128,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR6,2001:4860:4860::8888/128,no-resolve)),HK Auto
+  - AND,((DST-PORT,443),(IP-CIDR6,2a09::/128,no-resolve)),HK Auto
+  - AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,53)),REJECT
+  - AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,853)),REJECT
+  - DOMAIN,gs-loc.apple.com,REJECT
+  - DOMAIN,gs-loc-cn.apple.com,REJECT
+  - DOMAIN-SUFFIX,vossc.com,HK Auto
+  - DOMAIN-SUFFIX,cdn.wenjian.de,DIRECT
+  - IP-CIDR,47.250.13.81/32,Proxy
+  - GEOSITE,private,DIRECT
+  - RULE-SET,lan-ipcidr,DIRECT
+  - RULE-SET,lan-classical,DIRECT
+  - RULE-SET,apple-cn-domain,DIRECT
+  - GEOSITE,openai,AI
+  - GEOSITE,anthropic,AI
+  - GEOSITE,category-ai-chat-!cn,AI
+  - RULE-SET,ai-classical,AI
+  - GEOSITE,schwab,Brokerage
+  - RULE-SET,brokerage-domain,Brokerage
+  - RULE-SET,crypto-domain,Crypto
+  - GEOSITE,youtube,YouTube
+  - GEOSITE,tiktok,TikTok
+  - RULE-SET,emby-domain,Emby
+  - GEOSITE,netflix,Streaming
+  - GEOSITE,disney,Streaming
+  - GEOSITE,hbo,Streaming
+  - GEOSITE,primevideo,Streaming
+  - GEOSITE,spotify,Streaming
+  - GEOSITE,twitch,Streaming
+  - RULE-SET,streaming-classical,Streaming
+  - GEOSITE,steam,Gaming
+  - GEOSITE,category-games,Gaming
+  - RULE-SET,gaming-classical,Gaming
+  - GEOSITE,telegram,Telegram
+  - GEOSITE,facebook,Social
+  - GEOSITE,instagram,Social
+  - GEOSITE,twitter,Social
+  - GEOSITE,discord,Social
+  - GEOSITE,reddit,Social
+  - GEOSITE,whatsapp,Social
+  - GEOSITE,github,Developer
+  - GEOSITE,category-dev,Developer
+  - RULE-SET,developer-classical,Developer
+  - GEOSITE,google,Google
+  - RULE-SET,google-classical,Google
+  - GEOSITE,microsoft,Microsoft
+  - GEOSITE,apple,Apple
+  - RULE-SET,brokerage-ip-ipcidr,Brokerage
+  - GEOSITE,cn,DIRECT
+  - RULE-SET,china-classical,DIRECT
+  - GEOSITE,geolocation-!cn,Final
+  - RULE-SET,proxy-classical,Final
+  - RULE-SET,telegram-ip-ipcidr,Telegram
+  - RULE-SET,cn-ip-ipcidr,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,Final

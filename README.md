@@ -10,6 +10,54 @@ v2.1.2 在 X 的启动脚本前，用 `history.replaceState` 为支持页面补�
 
 这针对已定位的 X 分支；X 后续更新或其他浏览器自身行为仍需设备验证。脚本点击没有真实触摸权限，不保证每个浏览器都显示 App 确认框。
 
+## 附：geosite 精简规则（Stash）
+
+`geosite.stoverride` 把 15 个 GitHub 规则集换成内置 geosite 分类，规则从 31 个规则集 48981 条降到 16 个规则集 + 29 条 GEOSITE。**实测它不省内存**（见下），收益是不再走网络更新。
+
+安装：Stash → 配置 → 覆盖 → 添加，粘贴
+
+```text
+https://raw.githubusercontent.com/nori5555/blink-qx/main/geosite.stoverride
+```
+
+**替换清单**（41409 条 → GEOSITE）：
+
+| 原规则集 | 替换为 |
+|---|---|
+| proxy-domain (25901) | `geolocation-!cn` |
+| china-domain (8568) | `cn` |
+| apple-domain (1701) | `apple` |
+| google-domain (1124) | `google` |
+| gaming-domain (886) | `steam` + `category-games` |
+| microsoft-domain (765) | `microsoft` |
+| social-domain (730) | `facebook` + `instagram` + `twitter` + `discord` + `reddit` + `whatsapp` |
+| developer-domain (704) | `github` + `category-dev` |
+| streaming-domain (430) | `netflix` + `disney` + `hbo` + `primevideo` + `spotify` + `twitch` |
+| ai-domain (219) | `openai` + `anthropic` + `category-ai-chat-!cn` |
+| youtube-domain (178) | `youtube` |
+| lan-domain (132) | `private` |
+| tiktok-domain (40) | `tiktok` |
+| telegram-domain (21) | `telegram` |
+| schwab-domain (10) | `schwab` |
+
+**保留原规则集**：所有 IP-CIDR 类（`cn-ip-ipcidr`、`lan-ipcidr`、`brokerage-ip-ipcidr`、`telegram-ip-ipcidr`）、`apple-cn-domain`、`emby-domain`、`crypto-domain`、`brokerage-domain`，以及各类 `*-classical`——geosite 没有对应分类，强行替换会漏域名。
+
+**内存实测**（Stash 5.1.0，iOS）：
+
+| 项目 | 内存变化 |
+|---|---|
+| 加 5000 / 20000 条域名规则 | +0.02MB / +0.00MB |
+| 加载 30 个 geosite 分类 | **+0.64MB**（常驻，清理后不释放） |
+| 31 个规则集全量刷新峰值 | +0.39MB |
+
+所以**换成 geosite 反而略增内存**：规则集本身只有 889KB 文本，Stash 用压缩结构 + 惰性索引，几乎不占堆；geosite 是内嵌数据库，用一次就常驻。它的真实收益是**把 31 个 GitHub 源的网络更新降为 0**，启动和刷新更快，且离线可用。
+
+**等价性验证**：47 个样本域名（含社交、流媒体、AI、加密货币、内网 IP、未匹配域名）新旧规则路由结果 **0 差异**，且确认命中来源为 GEOSITE。
+
+**顺手修的问题**：原配置里 7 条 `DOMAIN-SUFFIX,*.app,Telegarm` 的组名拼写错误（实际组名为 `Telegram`），这些规则之前一直是失效的，新规则已修正。
+
+**注意**：覆盖使用 `#!replace` 整体替换 `rules` 与 `rule-providers`，原配置里新增的规则不会再自动合并进来。确认没问题再长期启用；出问题删掉这个覆盖即可恢复。
+
 ## 安装
 
 ### Quantumult X
